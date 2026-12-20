@@ -1,6 +1,8 @@
 # I Miss AIM (`imissaim.com`)
 
-A classic **AOL Instant Messenger (AIM 4.x–5.x / Windows 98)** recreation built for real-time messaging with friends on the web — ready to deploy to `imissaim.com` and package as a desktop app.
+An independent, nostalgic **1990s-style retro instant messenger** built for real-time messaging with friends on the web — ready to deploy to `imissaim.com` and package as a desktop app.
+
+> *Disclaimer: I Miss AIM (`imissaim.com`) is an independent fan tribute and is not affiliated with, endorsed by, or sponsored by AOL, Yahoo, Bending Spoons, or Microsoft.*
 
 ## Features
 - **Classic Sign-On & Silly Screen Names** (3–16 chars, case- and space-insensitive uniqueness like real AIM, plus a silly Screen Name generator)

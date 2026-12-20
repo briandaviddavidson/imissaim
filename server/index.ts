@@ -47,6 +47,29 @@ interface LiveChatRoom {
 
 const onlineUsers = new Map<string, LiveUserState>(); // normalizedName -> LiveUserState
 const warnCooldowns = new Map<string, number>(); // `${warner}:${target}` -> timestamp
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || now >= entry.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxRequests) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+// Periodically prune expired rate limit entries
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of rateBuckets.entries()) {
+    if (now >= v.resetAt) rateBuckets.delete(k);
+  }
+}, 5 * 60 * 1000).unref();
 
 const DEFAULT_ROOMS: Array<{ name: string; topic: string }> = [
   { name: 'IMissAIM', topic: 'Welcome to imissaim.com! Hang out like it is 1999.' },
@@ -80,7 +103,7 @@ function toUserProfile(u: db.DbUser, viewerScreenName?: string): UserProfile {
     normalizedName: u.normalized_name,
     profileText: u.profile_text,
     profileStyle: db.parseStyle(u.profile_style),
-    buddyIcon: u.buddy_icon || 'preset:running-man',
+    buddyIcon: u.buddy_icon || 'preset:winged-chat',
     warningLevel: db.getEffectiveWarningLevel(u),
     createdAt: u.created_at,
     status,
@@ -108,7 +131,7 @@ function buildBuddyList(userId: number, viewerScreenName: string): BuddyGroup[] 
       screenName: targetUser ? targetUser.screen_name : b.buddy_display_name,
       normalizedName: b.buddy_normalized_name,
       status: live ? live.status : 'offline',
-      buddyIcon: targetUser?.buddy_icon || 'preset:running-man',
+      buddyIcon: targetUser?.buddy_icon || 'preset:winged-chat',
       warningLevel: targetUser ? db.getEffectiveWarningLevel(targetUser) : 0,
       idleSince: live?.idleSince ?? null,
       onlineSince: live?.onlineSince ?? null,
@@ -157,7 +180,7 @@ function buildRoomState(room: LiveChatRoom): ChatRoomState {
         screenName: u.screen_name,
         normalizedName: u.normalized_name,
         status: (live ? live.status : 'offline') as PresenceStatus,
-        buddyIcon: u.buddy_icon || 'preset:running-man',
+        buddyIcon: u.buddy_icon || 'preset:winged-chat',
         warningLevel: db.getEffectiveWarningLevel(u),
       };
     })
@@ -253,12 +276,19 @@ app.get('/api/invites/:screenName', (req, res) => {
     exists: true,
     screenName: target.screen_name,
     normalizedName: target.normalized_name,
-    buddyIcon: target.buddy_icon || 'preset:running-man',
+    buddyIcon: target.buddy_icon || 'preset:winged-chat',
     status: (live ? live.status : 'offline') as PresenceStatus,
   });
 });
 
 app.post('/api/auth/register', (req, res) => {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+    .split(',')[0]
+    .trim();
+  if (!checkRateLimit(`reg:${ip}`, 10, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many new Screen Names created recently. Try again later.' });
+    return;
+  }
   const { screenName, password, invitedBy } = req.body ?? {};
   if (typeof screenName !== 'string' || typeof password !== 'string') {
     res.status(400).json({ error: 'Screen Name and Password are required.' });
@@ -319,6 +349,13 @@ app.post('/api/auth/register', (req, res) => {
 });
 
 app.post('/api/auth/login', (req, res) => {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+    .split(',')[0]
+    .trim();
+  if (!checkRateLimit(`login:${ip}`, 25, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many sign-on attempts. Please wait a few minutes.' });
+    return;
+  }
   const { screenName, password } = req.body ?? {};
   if (typeof screenName !== 'string' || typeof password !== 'string') {
     res.status(400).json({ error: 'Screen Name and Password are required.' });
@@ -367,7 +404,7 @@ app.get('/api/users/directory', requireAuth, (req, res) => {
         screenName: u.screen_name,
         normalizedName: u.normalized_name,
         status: (live ? live.status : 'offline') as PresenceStatus,
-        buddyIcon: u.buddy_icon || 'preset:running-man',
+        buddyIcon: u.buddy_icon || 'preset:winged-chat',
         warningLevel: db.getEffectiveWarningLevel(u),
         createdAt: u.created_at,
       };
@@ -398,12 +435,49 @@ app.get('/api/messages/:screenName', requireAuth, (req, res) => {
   res.json({ messages: history });
 });
 
-// Serve built frontend in production
+function escapeHtmlAttr(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// Serve built frontend in production (with dynamic Open Graph tags for ?add=ScreenName invites!)
 const distDir = path.join(process.cwd(), 'dist');
-if (fs.existsSync(path.join(distDir, 'index.html'))) {
-  app.use(express.static(distDir));
-  app.get('/{*splat}', (_req, res) => {
-    res.sendFile(path.join(distDir, 'index.html'));
+const distIndexPath = path.join(distDir, 'index.html');
+if (fs.existsSync(distIndexPath)) {
+  const baseIndexHtml = fs.readFileSync(distIndexPath, 'utf8');
+  app.use(express.static(distDir, { index: false }));
+  app.get('/{*splat}', (req, res) => {
+    const addParam = typeof req.query.add === 'string' ? req.query.add.trim() : '';
+    if (addParam) {
+      const inviter = db.getUserByScreenName(addParam);
+      const display = escapeHtmlAttr(inviter ? inviter.screen_name : addParam.slice(0, 16));
+      const customTitle = `${display} invited you to I Miss AIM (imissaim.com)`;
+      const customDesc = `Pick a silly Screen Name and IM ${display} in classic AIM style — with Away Messages, Buddy Lists, Warn levels, and classic sounds!`;
+      const customized = baseIndexHtml
+        .replace(/<title>.*?<\/title>/, `<title>${customTitle}</title>`)
+        .replace(
+          /(<meta property="og:title" content=")[^"]*(")/,
+          `$1${customTitle}$2`
+        )
+        .replace(
+          /(<meta property="og:description" content=")[^"]*(")/,
+          `$1${customDesc}$2`
+        )
+        .replace(
+          /(<meta name="twitter:title" content=")[^"]*(")/,
+          `$1${customTitle}$2`
+        )
+        .replace(
+          /(<meta name="twitter:description" content=")[^"]*(")/,
+          `$1${customDesc}$2`
+        );
+      res.type('html').send(customized);
+      return;
+    }
+    res.type('html').send(baseIndexHtml);
   });
 }
 
@@ -597,6 +671,10 @@ io.on('connection', (rawSocket) => {
   socket.on(
     'im:send',
     (payload: { to?: string; text?: string; style?: Partial<TextStyle> }, cb) => {
+      if (!checkRateLimit(`im:${norm}`, 30, 60 * 1000)) {
+        cb?.({ error: 'Slow down! You are sending IMs too quickly.' });
+        return;
+      }
       const rawTo = String(payload?.to ?? '').trim();
       const rawText = String(payload?.text ?? '').trim();
       if (!rawTo || !rawText) {
@@ -785,7 +863,7 @@ io.on('connection', (rawSocket) => {
         user.id,
         String(payload?.profileText ?? ''),
         sanitizeStyle(payload?.profileStyle),
-        String(payload?.buddyIcon ?? 'preset:running-man')
+        String(payload?.buddyIcon ?? 'preset:winged-chat')
       );
       emitToUser(norm, 'self:update', { user: toUserProfile(updated, updated.screen_name) });
       notifyWatchers(norm, 'update');
@@ -934,6 +1012,10 @@ io.on('connection', (rawSocket) => {
   socket.on(
     'room:message',
     (payload: { room?: string; text?: string; style?: Partial<TextStyle> }, cb) => {
+      if (!checkRateLimit(`room:${norm}`, 25, 60 * 1000)) {
+        cb?.({ error: 'Slow down! Too many chat room messages.' });
+        return;
+      }
       const key = String(payload?.room ?? '')
         .replace(/^#+/, '')
         .trim()

@@ -58,14 +58,14 @@ export function PreferencesWindow({
       onClose={onClose}
     >
       <div className="win-groove" style={{ padding: 8, marginBottom: 8 }}>
-        <div style={{ fontWeight: 'bold', marginBottom: 6 }}>Classic AIM Sounds</div>
+        <div style={{ fontWeight: 'bold', marginBottom: 6 }}>Retro Messenger Sounds</div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
           <input
             type="checkbox"
             checked={prefs.soundsEnabled}
             onChange={(e) => onChangePrefs({ ...prefs, soundsEnabled: e.target.checked })}
           />
-          <span>Enable AIM sound effects</span>
+          <span>Enable sound effects</span>
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5, marginLeft: 16 }}>
           <input

@@ -1,3 +1,9 @@
+# Allow direct HTTP preview by IP before DNS is pointed (Caddy still handles ACME HTTP-01!)
+http:// {
+	encode gzip zstd
+	reverse_proxy imissaim:3001
+}
+
 www.{$SITE_DOMAIN:imissaim.com} {
 	redir https://{$SITE_DOMAIN:imissaim.com}{uri} permanent
 }

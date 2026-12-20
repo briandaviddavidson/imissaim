@@ -1,19 +1,38 @@
 import React from 'react';
 
-export function RunningManIcon({ size = 16 }: { size?: number }) {
+export function WingedChatIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" style={{ display: 'inline-block', flexShrink: 0 }}>
-      <circle cx="19" cy="6.5" r="3.4" fill="#FFD200" stroke="#000" strokeWidth="1.4" />
       <path
-        d="M16 11 L21 12.5 L25 9.5 L26.5 11.5 L21.5 15.5 L18.5 15 L17 20 L23 23 L21.5 25.5 L15.5 22.5 L13.5 27.5 L10.5 26.5 L13.5 19.5 L14.5 15 L11 16 L8 19 L6 17 L10 13.5 L16 11 Z"
+        d="M9.5 14 L2.5 9.5 L4 13.5 L2.2 15.5 L6.5 16.5 L4.5 19 L9.5 18 Z"
+        fill="#FFF8CC"
+        stroke="#000"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M22.5 14 L29.5 9.5 L28 13.5 L29.8 15.5 L25.5 16.5 L27.5 19 L22.5 18 Z"
+        fill="#FFF8CC"
+        stroke="#000"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M16 7 C10.4 7 6.5 10.6 6.5 15 C6.5 17.6 7.9 19.9 10.2 21.3 L9.2 26 L14 22.8 C14.6 22.9 15.3 23 16 23 C21.6 23 25.5 19.4 25.5 15 C25.5 10.6 21.6 7 16 7 Z"
         fill="#FFD200"
         stroke="#000"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
+      <circle cx="12.2" cy="15" r="1.4" fill="#003399" />
+      <circle cx="16" cy="15" r="1.4" fill="#003399" />
+      <circle cx="19.8" cy="15" r="1.4" fill="#003399" />
     </svg>
   );
 }
+
+// Backwards-compatible alias
+export const RunningManIcon = WingedChatIcon;
 
 export function AwayNoteIcon({ size = 13 }: { size?: number }) {
   return (
@@ -115,7 +134,7 @@ export interface BuddyIconPreset {
 }
 
 export const BUDDY_ICON_PRESETS: BuddyIconPreset[] = [
-  { key: 'preset:running-man', label: 'Running Man' },
+  { key: 'preset:winged-chat', label: 'Winged Chat' },
   { key: 'preset:smiley', label: 'Smiley' },
   { key: 'preset:flames', label: 'Flames' },
   { key: 'preset:alien', label: 'Alien' },
@@ -130,7 +149,7 @@ export const BUDDY_ICON_PRESETS: BuddyIconPreset[] = [
 ];
 
 export function BuddyIcon({ icon, size = 48 }: { icon?: string; size?: number }) {
-  const val = icon || 'preset:running-man';
+  const val = icon || 'preset:winged-chat';
 
   if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:image/')) {
     return (
@@ -260,19 +279,36 @@ export function BuddyIcon({ icon, size = 48 }: { icon?: string; size?: number })
             <ellipse cx="24" cy="24" rx="7" ry="17" fill="none" stroke="#FFF" strokeWidth="1" opacity="0.5" />
           </svg>
         );
+      case 'preset:winged-chat':
       case 'preset:running-man':
       default:
         return (
           <svg viewBox="0 0 48 48" width={size} height={size}>
             <rect width="48" height="48" fill="#003399" />
-            <circle cx="28" cy="10" r="5" fill="#FFD200" stroke="#000" strokeWidth="2" />
             <path
-              d="M23 17 L31 19 L37 14 L40 17 L32 23 L27 22 L25 30 L34 35 L32 39 L23 34 L20 42 L15 40 L20 29 L21 22 L16 24 L11 29 L8 26 L14 20 L23 17 Z"
+              d="M14 21 L4 14 L6.5 20 L3.5 23 L10 25 L7 29 L14 27 Z"
+              fill="#FFF8CC"
+              stroke="#000"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M34 21 L44 14 L41.5 20 L44.5 23 L38 25 L41 29 L34 27 Z"
+              fill="#FFF8CC"
+              stroke="#000"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M24 10 C15.5 10 9.5 15.4 9.5 22.2 C9.5 26.2 11.7 29.8 15.2 32 L13.6 39 L21 34.2 C22 34.4 23 34.5 24 34.5 C32.5 34.5 38.5 29.1 38.5 22.2 C38.5 15.4 32.5 10 24 10 Z"
               fill="#FFD200"
               stroke="#000"
               strokeWidth="2"
               strokeLinejoin="round"
             />
+            <circle cx="18.2" cy="22.2" r="2.2" fill="#003399" />
+            <circle cx="24" cy="22.2" r="2.2" fill="#003399" />
+            <circle cx="29.8" cy="22.2" r="2.2" fill="#003399" />
           </svg>
         );
     }

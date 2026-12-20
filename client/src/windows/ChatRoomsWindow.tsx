@@ -55,7 +55,7 @@ export function ChatLobbyWindow({
   return (
     <Win98Window
       id="chatlobby"
-      title="AIM Chat Rooms — imissaim.com"
+      title="Chat Rooms — imissaim.com"
       icon={<RoomPeopleIcon size={13} />}
       x={x}
       y={y}

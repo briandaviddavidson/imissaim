@@ -64,6 +64,20 @@ export function SignOnWindow({
   const [error, setError] = useState<string | null>(null);
   const [connectingStep, setConnectingStep] = useState<string | null>(null);
   const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null);
+  const [onlineNow, setOnlineNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && typeof d.onlineCount === 'number') setOnlineNow(d.onlineCount);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!inviteScreenName) {
@@ -202,7 +216,7 @@ export function SignOnWindow({
             I Miss AIM
           </div>
           <div style={{ color: '#FFFFFF', fontSize: 10, marginTop: 3 }}>
-            AOL Instant Messenger Tribute
+            Retro Instant Messenger
           </div>
           <div style={{ color: '#99CCFF', fontSize: 10, fontWeight: 'bold', marginTop: 2 }}>
             imissaim.com
@@ -443,7 +457,12 @@ export function SignOnWindow({
       </form>
 
       <div className="win98-statusbar" style={{ marginTop: 4 }}>
-        <div className="win98-status-panel">Classic AIM 4.7 • imissaim.com</div>
+        <div className="win98-status-panel">Independent Tribute • imissaim.com</div>
+        {onlineNow !== null && (
+          <div className="win98-status-panel" style={{ flex: '0 0 auto', color: '#006600', fontWeight: 'bold' }}>
+            ● {onlineNow} online
+          </div>
+        )}
       </div>
     </Win98Window>
   );

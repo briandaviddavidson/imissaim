@@ -1,7 +1,7 @@
 {
   "name": "imissaim",
   "version": "1.0.0",
-  "description": "I Miss AIM (imissaim.com) — Classic AOL Instant Messenger recreation",
+  "description": "I Miss AIM (imissaim.com) — Independent retro 1990s instant messenger tribute",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {

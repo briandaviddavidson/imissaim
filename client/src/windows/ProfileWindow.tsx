@@ -76,7 +76,7 @@ export function ProfileWindow({
   const [editStyle, setEditStyle] = useState<TextStyle>(
     currentUser.profileStyle || DEFAULT_TEXT_STYLE
   );
-  const [editIcon, setEditIcon] = useState(currentUser.buddyIcon || 'preset:running-man');
+  const [editIcon, setEditIcon] = useState(currentUser.buddyIcon || 'preset:winged-chat');
   const [customUrl, setCustomUrl] = useState('');
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
@@ -85,7 +85,7 @@ export function ProfileWindow({
       setProfile(currentUser);
       setEditText(currentUser.profileText);
       setEditStyle(currentUser.profileStyle || DEFAULT_TEXT_STYLE);
-      setEditIcon(currentUser.buddyIcon || 'preset:running-man');
+      setEditIcon(currentUser.buddyIcon || 'preset:winged-chat');
       setLoading(false);
       return;
     }

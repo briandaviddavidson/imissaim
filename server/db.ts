@@ -38,7 +38,7 @@ db.exec(`
     password_hash TEXT NOT NULL,
     profile_text TEXT NOT NULL DEFAULT '',
     profile_style TEXT NOT NULL DEFAULT '{}',
-    buddy_icon TEXT NOT NULL DEFAULT 'preset:running-man',
+    buddy_icon TEXT NOT NULL DEFAULT 'preset:winged-chat',
     warning_level INTEGER NOT NULL DEFAULT 0,
     last_warn_decay INTEGER NOT NULL,
     created_at INTEGER NOT NULL
@@ -142,7 +142,7 @@ export function createUser(screenName: string, passwordHash: string): DbUser {
       passwordHash,
       defaultProfile,
       JSON.stringify(DEFAULT_TEXT_STYLE),
-      'preset:running-man',
+      'preset:winged-chat',
       now,
       now
     );

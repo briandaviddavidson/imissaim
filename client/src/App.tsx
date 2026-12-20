@@ -509,7 +509,7 @@ export function App() {
           ...prev,
           {
             id: `warn-${Date.now()}`,
-            title: 'AIM Warning!',
+            title: 'User Warning!',
             kind: 'warn',
             body: data.anonymous
               ? `You have been warned anonymously! (+${data.amount}%)\nYour Warning Level is now ${data.newLevel}%.`
@@ -965,7 +965,7 @@ export function App() {
               >
                 <SoundIcon muted={!prefs.soundsEnabled} size={22} />
               </div>
-              <span>AIM Sounds</span>
+              <span>Sounds</span>
             </button>
           </>
         )}
@@ -1444,7 +1444,7 @@ export function App() {
                   }}
                 >
                   <RoomPeopleIcon size={16} />
-                  <span>AIM Chat Rooms</span>
+                  <span>Chat Rooms</span>
                 </button>
                 <button
                   type="button"

@@ -63,15 +63,21 @@ export function AboutWindow({
 
       <div style={{ lineHeight: 1.5, marginBottom: 10 }}>
         <p style={{ margin: '0 0 6px 0' }}>
-          <b>I Miss AIM</b> is a faithful tribute to the golden era of AOL Instant Messenger (AIM
-          4.x–5.x) — complete with silly Screen Names, Buddy Lists, Away Messages (<code>%n</code>,{' '}
+          <b>I Miss AIM</b> is an independent, nostalgic 1990s-style retro instant messenger —
+          complete with silly Screen Names, Buddy Lists, Away Messages (<code>%n</code>,{' '}
           <code>%t</code>, <code>%d</code>), rich-text IMs, Buddy Icons, Warning Levels, Chat Rooms,
-          and classic sounds.
+          and synthesized classic sounds.
         </p>
-        <p style={{ margin: 0, color: '#333' }}>
+        <p style={{ margin: '0 0 6px 0', color: '#333' }}>
           <b>Tip for testing solo:</b> Open a second browser tab or incognito window, create a
           second Screen Name, add each other, and try IMing, setting an Away Message, or hitting
           Warn!
+        </p>
+        <p style={{ margin: 0, fontSize: 10, color: '#555' }}>
+          <i>
+            Disclaimer: I Miss AIM (imissaim.com) is an independent fan tribute and is not
+            affiliated with, endorsed by, or sponsored by AOL, Yahoo, Bending Spoons, or Microsoft.
+          </i>
         </p>
       </div>
 

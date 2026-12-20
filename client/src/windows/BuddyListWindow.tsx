@@ -141,7 +141,7 @@ export function BuddyListWindow({
 
   const menus: MenuDef[] = [
     {
-      label: 'My AIM',
+      label: 'My Account',
       items: [
         { label: 'Edit Profile & Buddy Icon...', onClick: onEditProfile },
         { label: 'Away Message...', onClick: onOpenAwayManager },
@@ -301,6 +301,9 @@ export function BuddyListWindow({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5, alignItems: 'center' }}>
                   <button type="button" className="win98-btn primary" onClick={onOpenAddBuddy}>
                     + Add Buddy / Find Friends
+                  </button>
+                  <button type="button" className="win98-btn" onClick={onOpenChatRooms}>
+                    Join #IMissAIM Chat Room
                   </button>
                   <button type="button" className="win98-btn" onClick={handleCopyInvite}>
                     Copy My Invite Link
