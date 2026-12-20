@@ -1,0 +1,8 @@
+www.{$SITE_DOMAIN:imissaim.com} {
+	redir https://{$SITE_DOMAIN:imissaim.com}{uri} permanent
+}
+
+{$SITE_DOMAIN:imissaim.com} {
+	encode gzip zstd
+	reverse_proxy imissaim:3001
+}

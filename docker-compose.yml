@@ -1,0 +1,35 @@
+services:
+  imissaim:
+    build: .
+    container_name: imissaim
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATA_DIR=/data
+    volumes:
+      - imissaim_data:/data
+    expose:
+      - "3001"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: imissaim-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - SITE_DOMAIN=${SITE_DOMAIN:-imissaim.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - imissaim
+
+volumes:
+  imissaim_data:
+  caddy_data:
+  caddy_config:

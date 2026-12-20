@@ -43,7 +43,23 @@ npm run desktop:package
 
 ## Deploying to `imissaim.com`
 
-### Option A: Fly.io (Recommended — ~$2–$3/mo, persistent SQLite + WebSockets + auto HTTPS)
+### Option A: Google Cloud Always Free `e2-micro` VM ($0/mo — Recommended on GCP)
+Uses [docker-compose.yml](docker-compose.yml) + [Caddyfile](Caddyfile) (automatic free HTTPS + WebSockets + persistent SQLite on disk):
+
+```bash
+# 1. Authenticate and pick/create a GCP project (one-time)
+gcloud auth login
+gcloud config set project YOUR_GCP_PROJECT_ID
+
+# 2. Provision the Always Free e2-micro VM (us-east1-b, 30GB disk, Docker installed)
+./deploy/gcp-setup.sh
+
+# 3. Point DNS A records for imissaim.com and www.imissaim.com to the printed External IP
+# 4. Deploy (re-run anytime after committing changes!)
+./deploy/gcp-deploy.sh
+```
+
+### Option B: Fly.io (~$2–$3/mo)
 ```bash
 fly launch --no-deploy --copy-config
 fly volumes create imissaim_data --size 1 --region iad
@@ -53,7 +69,7 @@ fly certs add www.imissaim.com
 ```
 Then add the `A`/`AAAA` (or `CNAME`) records Fly prints to your domain registrar for `imissaim.com`.
 
-### Option B: Railway (Zero-CLI web dashboard — ~$5/mo)
+### Option C: Railway (Zero-CLI web dashboard — ~$5/mo)
 1. Push this repo to GitHub and create a new Railway project from the repo (Railway detects `Dockerfile` automatically).
 2. Add a **Volume** mounted at `/data` and set environment variable `DATA_DIR=/data`.
 3. Add `imissaim.com` under **Settings → Networking → Custom Domain** and point your DNS record to Railway.
