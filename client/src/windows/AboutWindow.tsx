@@ -1,0 +1,89 @@
+import React, { useState } from 'react';
+import { RunningManIcon } from '../components/AimIcons';
+import { Win98Window } from '../components/Win98Window';
+
+interface AboutWindowProps {
+  screenName?: string;
+  x: number;
+  y: number;
+  zIndex: number;
+  active: boolean;
+  onFocus: () => void;
+  onMove: (x: number, y: number) => void;
+  onClose: () => void;
+}
+
+export function AboutWindow({
+  screenName,
+  x,
+  y,
+  zIndex,
+  active,
+  onFocus,
+  onMove,
+  onClose,
+}: AboutWindowProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    const url = window.location.origin;
+    const msg = screenName
+      ? `Come chat with me on I Miss AIM (${url})! My Screen Name is: ${screenName}`
+      : `Check out I Miss AIM (${url}) — a classic AIM recreation!`;
+    navigator.clipboard?.writeText(msg).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Win98Window
+      id="about"
+      title="About I Miss AIM — imissaim.com"
+      icon={<RunningManIcon size={13} />}
+      x={x}
+      y={y}
+      width={340}
+      zIndex={zIndex}
+      active={active}
+      canMinimize={false}
+      onFocus={onFocus}
+      onMove={onMove}
+      onClose={onClose}
+    >
+      <div className="aim-banner" style={{ marginBottom: 8 }}>
+        <div className="aim-banner-brand">
+          <RunningManIcon size={32} />
+          <div>
+            <div className="aim-banner-title" style={{ fontSize: 18 }}>
+              I Miss AIM
+            </div>
+            <div className="aim-banner-sub">imissaim.com • Classic Edition</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ lineHeight: 1.5, marginBottom: 10 }}>
+        <p style={{ margin: '0 0 6px 0' }}>
+          <b>I Miss AIM</b> is a faithful tribute to the golden era of AOL Instant Messenger (AIM
+          4.x–5.x) — complete with silly Screen Names, Buddy Lists, Away Messages (<code>%n</code>,{' '}
+          <code>%t</code>, <code>%d</code>), rich-text IMs, Buddy Icons, Warning Levels, Chat Rooms,
+          and classic sounds.
+        </p>
+        <p style={{ margin: 0, color: '#333' }}>
+          <b>Tip for testing solo:</b> Open a second browser tab or incognito window, create a
+          second Screen Name, add each other, and try IMing, setting an Away Message, or hitting
+          Warn!
+        </p>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <button type="button" className="win98-btn" onClick={handleCopy}>
+          {copied ? 'Invite Copied!' : 'Copy Invite Link'}
+        </button>
+        <button type="button" className="win98-btn primary" onClick={onClose}>
+          OK
+        </button>
+      </div>
+    </Win98Window>
+  );
+}
