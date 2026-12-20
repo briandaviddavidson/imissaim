@@ -38,6 +38,7 @@ interface SignOnWindowProps {
   onMove: (x: number, y: number) => void;
   onFocus: () => void;
   onOpenTerms: () => void;
+  onOpenDownload: () => void;
   onAuthSuccess: (data: {
     token: string;
     screenName: string;
@@ -56,6 +57,7 @@ export function SignOnWindow({
   onMove,
   onFocus,
   onOpenTerms,
+  onOpenDownload,
   onAuthSuccess,
 }: SignOnWindowProps) {
   const [mode, setMode] = useState<'login' | 'register'>(inviteScreenName ? 'register' : 'login');
@@ -459,8 +461,30 @@ export function SignOnWindow({
       </form>
 
       <div className="win98-statusbar" style={{ marginTop: 4 }}>
-        <div className="win98-status-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>imissaim.com</span>
+        <div
+          className="win98-status-panel"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}
+        >
+          {!window.imissaimDesktop?.isDesktop ? (
+            <button
+              type="button"
+              onClick={onOpenDownload}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: '#0000CC',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                fontSize: 10,
+                fontWeight: 'bold',
+              }}
+            >
+              Get Desktop App
+            </button>
+          ) : (
+            <span>Desktop App</span>
+          )}
           <button
             type="button"
             onClick={onOpenTerms}

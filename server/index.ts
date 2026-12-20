@@ -459,19 +459,19 @@ if (fs.existsSync(distIndexPath)) {
       const customized = baseIndexHtml
         .replace(/<title>.*?<\/title>/, `<title>${customTitle}</title>`)
         .replace(
-          /(<meta property="og:title" content=")[^"]*(")/,
+          /(<meta\s+property="og:title"\s+content=")[^"]*(")/,
           `$1${customTitle}$2`
         )
         .replace(
-          /(<meta property="og:description" content=")[^"]*(")/,
+          /(<meta\s+property="og:description"\s+content=")[^"]*(")/,
           `$1${customDesc}$2`
         )
         .replace(
-          /(<meta name="twitter:title" content=")[^"]*(")/,
+          /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/,
           `$1${customTitle}$2`
         )
         .replace(
-          /(<meta name="twitter:description" content=")[^"]*(")/,
+          /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/,
           `$1${customDesc}$2`
         );
       res.type('html').send(customized);

@@ -29,6 +29,7 @@ import { AddBuddyWindow } from './windows/AddBuddyWindow';
 import { AwayWindow } from './windows/AwayWindow';
 import { BuddyListWindow } from './windows/BuddyListWindow';
 import { ChatLobbyWindow, ChatRoomWindow } from './windows/ChatRoomsWindow';
+import { DownloadWindow } from './windows/DownloadWindow';
 import { ImWindow } from './windows/ImWindow';
 import { PreferencesWindow } from './windows/PreferencesWindow';
 import { ProfileWindow } from './windows/ProfileWindow';
@@ -130,6 +131,7 @@ export function App() {
   const [showPrefs, setShowPrefs] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showDownload, setShowDownload] = useState(false);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
 
   const [alertDialogs, setAlertDialogs] = useState<AlertDialogState[]>([]);
@@ -972,6 +974,35 @@ export function App() {
           </>
         )}
 
+        {!window.imissaimDesktop?.isDesktop && (
+          <button
+            type="button"
+            className="desktop-icon"
+            onClick={() => {
+              setShowDownload(true);
+              ensureWindowMeta('download', 210, 95);
+            }}
+          >
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                background: '#003399',
+                border: '2px outset #FFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FFD200',
+                fontWeight: 'bold',
+                fontSize: 18,
+              }}
+            >
+              ⬇
+            </div>
+            <span>Desktop App</span>
+          </button>
+        )}
+
         <button
           type="button"
           className="desktop-icon"
@@ -1011,6 +1042,10 @@ export function App() {
           onOpenTerms={() => {
             setShowTerms(true);
             ensureWindowMeta('terms', 200, 75);
+          }}
+          onOpenDownload={() => {
+            setShowDownload(true);
+            ensureWindowMeta('download', 210, 95);
           }}
           onAuthSuccess={handleAuthSuccess}
         />
@@ -1066,6 +1101,10 @@ export function App() {
             onOpenTerms={() => {
               setShowTerms(true);
               ensureWindowMeta('terms', 200, 75);
+            }}
+            onOpenDownload={() => {
+              setShowDownload(true);
+              ensureWindowMeta('download', 210, 95);
             }}
             onAddGroup={(name) => socketRef.current?.emit('group:add', { name })}
             onRenameGroup={(groupId, name) =>
@@ -1360,6 +1399,19 @@ export function App() {
         />
       )}
 
+      {/* Download Desktop App Window */}
+      {showDownload && (
+        <DownloadWindow
+          x={winMeta.download?.x ?? 210}
+          y={winMeta.download?.y ?? 95}
+          zIndex={winMeta.download?.zIndex ?? 46}
+          active={activeWinId === 'download'}
+          onFocus={() => focusWindow('download')}
+          onMove={(x, y) => moveWindow('download', x, y)}
+          onClose={() => setShowDownload(false)}
+        />
+      )}
+
       {/* Classic Alert / Warn / Chat Invite Modals */}
       {alertDialogs.map((dlg, idx) => (
         <div
@@ -1535,6 +1587,20 @@ export function App() {
               </button>
             )}
             <div className="win98-menu-sep" />
+            {!window.imissaimDesktop?.isDesktop && (
+              <button
+                type="button"
+                className="win98-start-item"
+                onClick={() => {
+                  setStartMenuOpen(false);
+                  setShowDownload(true);
+                  ensureWindowMeta('download', 210, 95);
+                }}
+              >
+                <RunningManIcon size={16} />
+                <span>Download Desktop App</span>
+              </button>
+            )}
             <button
               type="button"
               className="win98-start-item"
