@@ -1,6 +1,8 @@
 services:
   imissaim:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     container_name: imissaim
     restart: unless-stopped
     environment:

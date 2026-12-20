@@ -1,38 +1,40 @@
 import React from 'react';
 
-export function WingedChatIcon({ size = 16 }: { size?: number }) {
+export function WalkingBuddyIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" style={{ display: 'inline-block', flexShrink: 0 }}>
       <path
-        d="M9.5 14 L2.5 9.5 L4 13.5 L2.2 15.5 L6.5 16.5 L4.5 19 L9.5 18 Z"
-        fill="#FFF8CC"
+        d="M21 5.5 H29.5 V11.5 H24.5 L22.5 13.5 V11.5 H21 Z"
+        fill="#FFFFFF"
         stroke="#000"
-        strokeWidth="1.2"
+        strokeWidth="1.1"
         strokeLinejoin="round"
       />
-      <path
-        d="M22.5 14 L29.5 9.5 L28 13.5 L29.8 15.5 L25.5 16.5 L27.5 19 L22.5 18 Z"
-        fill="#FFF8CC"
-        stroke="#000"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16 7 C10.4 7 6.5 10.6 6.5 15 C6.5 17.6 7.9 19.9 10.2 21.3 L9.2 26 L14 22.8 C14.6 22.9 15.3 23 16 23 C21.6 23 25.5 19.4 25.5 15 C25.5 10.6 21.6 7 16 7 Z"
-        fill="#FFD200"
-        stroke="#000"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="12.2" cy="15" r="1.4" fill="#003399" />
-      <circle cx="16" cy="15" r="1.4" fill="#003399" />
-      <circle cx="19.8" cy="15" r="1.4" fill="#003399" />
+      <circle cx="23.7" cy="8.5" r="0.8" fill="#003399" />
+      <circle cx="25.8" cy="8.5" r="0.8" fill="#003399" />
+      <circle cx="27.9" cy="8.5" r="0.8" fill="#003399" />
+      <path d="M11.5 16.5 L6.5 19" stroke="#000" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M11.5 16.5 L6.5 19" stroke="#FFD200" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M13 21 L9.5 26.5" stroke="#000" strokeWidth="3.8" strokeLinecap="round" />
+      <path d="M13 21 L9.5 26.5" stroke="#FFD200" strokeWidth="2" strokeLinecap="round" />
+      <path d="M16.5 21 L20.5 26.5" stroke="#000" strokeWidth="3.8" strokeLinecap="round" />
+      <path d="M16.5 21 L20.5 26.5" stroke="#FFD200" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="8.8" cy="27.2" rx="3" ry="1.6" fill="#FFFFFF" stroke="#000" strokeWidth="1.1" />
+      <ellipse cx="21.5" cy="27.2" rx="3.2" ry="1.6" fill="#FFFFFF" stroke="#000" strokeWidth="1.1" />
+      <rect x="10.5" y="14.5" width="8" height="8" rx="3.5" fill="#FFD200" stroke="#000" strokeWidth="1.3" />
+      <path d="M17.5 16.5 L22 13.8" stroke="#000" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M17.5 16.5 L22 13.8" stroke="#FFD200" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="14.8" cy="9.5" r="5.3" fill="#FFD200" stroke="#000" strokeWidth="1.3" />
+      <circle cx="13.5" cy="8.6" r="0.9" fill="#000" />
+      <circle cx="16.8" cy="8.6" r="0.9" fill="#000" />
+      <path d="M13 11.2 Q15.3 13 17.5 11" fill="none" stroke="#000" strokeWidth="1.1" strokeLinecap="round" />
     </svg>
   );
 }
 
-// Backwards-compatible alias
-export const RunningManIcon = WingedChatIcon;
+// Backwards-compatible aliases
+export const WingedChatIcon = WalkingBuddyIcon;
+export const RunningManIcon = WalkingBuddyIcon;
 
 export function AwayNoteIcon({ size = 13 }: { size?: number }) {
   return (
@@ -134,7 +136,7 @@ export interface BuddyIconPreset {
 }
 
 export const BUDDY_ICON_PRESETS: BuddyIconPreset[] = [
-  { key: 'preset:winged-chat', label: 'Winged Chat' },
+  { key: 'preset:winged-chat', label: 'Walking Buddy' },
   { key: 'preset:smiley', label: 'Smiley' },
   { key: 'preset:flames', label: 'Flames' },
   { key: 'preset:alien', label: 'Alien' },
@@ -286,29 +288,30 @@ export function BuddyIcon({ icon, size = 48 }: { icon?: string; size?: number })
           <svg viewBox="0 0 48 48" width={size} height={size}>
             <rect width="48" height="48" fill="#003399" />
             <path
-              d="M14 21 L4 14 L6.5 20 L3.5 23 L10 25 L7 29 L14 27 Z"
-              fill="#FFF8CC"
+              d="M31 7 H44 V17 H36 L33 20 V17 H31 Z"
+              fill="#FFFFFF"
               stroke="#000"
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            <path
-              d="M34 21 L44 14 L41.5 20 L44.5 23 L38 25 L41 29 L34 27 Z"
-              fill="#FFF8CC"
-              stroke="#000"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M24 10 C15.5 10 9.5 15.4 9.5 22.2 C9.5 26.2 11.7 29.8 15.2 32 L13.6 39 L21 34.2 C22 34.4 23 34.5 24 34.5 C32.5 34.5 38.5 29.1 38.5 22.2 C38.5 15.4 32.5 10 24 10 Z"
-              fill="#FFD200"
-              stroke="#000"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <circle cx="18.2" cy="22.2" r="2.2" fill="#003399" />
-            <circle cx="24" cy="22.2" r="2.2" fill="#003399" />
-            <circle cx="29.8" cy="22.2" r="2.2" fill="#003399" />
+            <circle cx="35" cy="12" r="1.2" fill="#003399" />
+            <circle cx="38" cy="12" r="1.2" fill="#003399" />
+            <circle cx="41" cy="12" r="1.2" fill="#003399" />
+            <path d="M17 25 L9.5 29" stroke="#000" strokeWidth="5.4" strokeLinecap="round" />
+            <path d="M17 25 L9.5 29" stroke="#FFD200" strokeWidth="2.8" strokeLinecap="round" />
+            <path d="M19.5 32 L14 40" stroke="#000" strokeWidth="5.6" strokeLinecap="round" />
+            <path d="M19.5 32 L14 40" stroke="#FFD200" strokeWidth="3" strokeLinecap="round" />
+            <path d="M25 32 L31 40" stroke="#000" strokeWidth="5.6" strokeLinecap="round" />
+            <path d="M25 32 L31 40" stroke="#FFD200" strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="13" cy="41.2" rx="4.5" ry="2.4" fill="#FFFFFF" stroke="#000" strokeWidth="1.5" />
+            <ellipse cx="32.5" cy="41.2" rx="4.8" ry="2.4" fill="#FFFFFF" stroke="#000" strokeWidth="1.5" />
+            <rect x="16" y="21.5" width="12" height="12.5" rx="5" fill="#FFD200" stroke="#000" strokeWidth="1.8" />
+            <path d="M26.5 25 L33 20.5" stroke="#000" strokeWidth="5.4" strokeLinecap="round" />
+            <path d="M26.5 25 L33 20.5" stroke="#FFD200" strokeWidth="2.8" strokeLinecap="round" />
+            <circle cx="22.2" cy="14" r="8" fill="#FFD200" stroke="#000" strokeWidth="1.8" />
+            <circle cx="20.2" cy="12.8" r="1.3" fill="#000" />
+            <circle cx="25.2" cy="12.8" r="1.3" fill="#000" />
+            <path d="M19.5 16.6 Q22.8 19.2 26 16.4" fill="none" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         );
     }
