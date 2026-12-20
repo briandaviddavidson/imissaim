@@ -2,7 +2,8 @@
   "appId": "com.imissaim.desktop",
   "productName": "I Miss AIM",
   "directories": {
-    "output": "release"
+    "output": "release",
+    "buildResources": "build"
   },
   "files": [
     "electron/**/*",
@@ -11,12 +12,16 @@
   ],
   "mac": {
     "category": "public.app-category.social-networking",
+    "icon": "build/icon.png",
+    "identity": null,
     "target": ["dmg", "zip"]
   },
   "win": {
+    "icon": "build/icon.png",
     "target": ["nsis"]
   },
   "linux": {
+    "icon": "build/icon.png",
     "target": ["AppImage"]
   }
 }

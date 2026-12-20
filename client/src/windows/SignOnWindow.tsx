@@ -37,6 +37,7 @@ interface SignOnWindowProps {
   inviteScreenName?: string | null;
   onMove: (x: number, y: number) => void;
   onFocus: () => void;
+  onOpenTerms: () => void;
   onAuthSuccess: (data: {
     token: string;
     screenName: string;
@@ -54,6 +55,7 @@ export function SignOnWindow({
   inviteScreenName,
   onMove,
   onFocus,
+  onOpenTerms,
   onAuthSuccess,
 }: SignOnWindowProps) {
   const [mode, setMode] = useState<'login' | 'register'>(inviteScreenName ? 'register' : 'login');
@@ -457,7 +459,24 @@ export function SignOnWindow({
       </form>
 
       <div className="win98-statusbar" style={{ marginTop: 4 }}>
-        <div className="win98-status-panel">Independent Tribute • imissaim.com</div>
+        <div className="win98-status-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>imissaim.com</span>
+          <button
+            type="button"
+            onClick={onOpenTerms}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              color: '#0000CC',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+              fontSize: 10,
+            }}
+          >
+            Terms &amp; Privacy
+          </button>
+        </div>
         {onlineNow !== null && (
           <div className="win98-status-panel" style={{ flex: '0 0 auto', color: '#006600', fontWeight: 'bold' }}>
             ● {onlineNow} online

@@ -33,6 +33,7 @@ import { ImWindow } from './windows/ImWindow';
 import { PreferencesWindow } from './windows/PreferencesWindow';
 import { ProfileWindow } from './windows/ProfileWindow';
 import { SignOnWindow } from './windows/SignOnWindow';
+import { TermsWindow } from './windows/TermsWindow';
 
 declare global {
   interface Window {
@@ -128,6 +129,7 @@ export function App() {
   const [showChatLobby, setShowChatLobby] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [startMenuOpen, setStartMenuOpen] = useState(false);
 
   const [alertDialogs, setAlertDialogs] = useState<AlertDialogState[]>([]);
@@ -1006,6 +1008,10 @@ export function App() {
           inviteScreenName={pendingInvite}
           onMove={(x, y) => moveWindow('signon', x, y)}
           onFocus={() => focusWindow('signon')}
+          onOpenTerms={() => {
+            setShowTerms(true);
+            ensureWindowMeta('terms', 200, 75);
+          }}
           onAuthSuccess={handleAuthSuccess}
         />
       )}
@@ -1056,6 +1062,10 @@ export function App() {
             onOpenAbout={() => {
               setShowAbout(true);
               ensureWindowMeta('about', 240, 120);
+            }}
+            onOpenTerms={() => {
+              setShowTerms(true);
+              ensureWindowMeta('terms', 200, 75);
             }}
             onAddGroup={(name) => socketRef.current?.emit('group:add', { name })}
             onRenameGroup={(groupId, name) =>
@@ -1329,7 +1339,24 @@ export function App() {
           active={activeWinId === 'about'}
           onFocus={() => focusWindow('about')}
           onMove={(x, y) => moveWindow('about', x, y)}
+          onOpenTerms={() => {
+            setShowTerms(true);
+            ensureWindowMeta('terms', 200, 75);
+          }}
           onClose={() => setShowAbout(false)}
+        />
+      )}
+
+      {/* Terms & Privacy Window */}
+      {showTerms && (
+        <TermsWindow
+          x={winMeta.terms?.x ?? 200}
+          y={winMeta.terms?.y ?? 75}
+          zIndex={winMeta.terms?.zIndex ?? 45}
+          active={activeWinId === 'terms'}
+          onFocus={() => focusWindow('terms')}
+          onMove={(x, y) => moveWindow('terms', x, y)}
+          onClose={() => setShowTerms(false)}
         />
       )}
 
@@ -1508,6 +1535,18 @@ export function App() {
               </button>
             )}
             <div className="win98-menu-sep" />
+            <button
+              type="button"
+              className="win98-start-item"
+              onClick={() => {
+                setStartMenuOpen(false);
+                setShowTerms(true);
+                ensureWindowMeta('terms', 200, 75);
+              }}
+            >
+              <InfoIcon size={16} />
+              <span>Terms &amp; Privacy</span>
+            </button>
             <button
               type="button"
               className="win98-start-item"

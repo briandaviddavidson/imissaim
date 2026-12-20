@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AwayMessagePreset, UserProfile, expandAwayVariables } from '@shared/types';
 import { AwayNoteIcon } from '../components/AimIcons';
 import { Win98Window } from '../components/Win98Window';
+import { downloadAwayMessageCard } from '../utils/shareCard';
 
 interface AwayWindowProps {
   user: UserProfile;
@@ -214,14 +215,31 @@ export function AwayWindow({
         style={{
           display: 'flex',
           justifyContent: 'space-between',
+          gap: 6,
           marginTop: 8,
           paddingTop: 6,
           borderTop: '1px solid #808080',
         }}
       >
-        <button type="button" className="win98-btn" onClick={handleSave}>
-          Save Message
-        </button>
+        <div style={{ display: 'flex', gap: 5 }}>
+          <button type="button" className="win98-btn" onClick={handleSave}>
+            Save Message
+          </button>
+          <button
+            type="button"
+            className="win98-btn"
+            onClick={() =>
+              downloadAwayMessageCard({
+                screenName: user.screenName,
+                awayTitle: title.trim() || 'Away Message',
+                awayBody: body,
+              })
+            }
+            title="Download a retro 1080×1080 PNG card of your Away Message to share on Instagram/TikTok/X!"
+          >
+            Share Card (PNG)
+          </button>
+        </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button type="button" className="win98-btn" onClick={onClose}>
             Close

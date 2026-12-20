@@ -34,6 +34,7 @@ interface BuddyListWindowProps {
   onOpenChatRooms: () => void;
   onOpenPreferences: () => void;
   onOpenAbout: () => void;
+  onOpenTerms: () => void;
   onAddGroup: (name: string) => void;
   onRenameGroup: (groupId: number, name: string) => void;
   onDeleteGroup: (groupId: number) => void;
@@ -75,6 +76,7 @@ export function BuddyListWindow({
   onOpenChatRooms,
   onOpenPreferences,
   onOpenAbout,
+  onOpenTerms,
   onAddGroup,
   onRenameGroup,
   onDeleteGroup,
@@ -168,6 +170,7 @@ export function BuddyListWindow({
       items: [
         { label: 'Copy My Screen Name Invite', onClick: handleCopyInvite },
         { separator: true },
+        { label: 'Terms, Privacy & Guidelines', onClick: onOpenTerms },
         { label: 'About I Miss AIM (imissaim.com)', onClick: onOpenAbout },
       ],
     },

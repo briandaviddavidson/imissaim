@@ -10,6 +10,7 @@ interface AboutWindowProps {
   active: boolean;
   onFocus: () => void;
   onMove: (x: number, y: number) => void;
+  onOpenTerms: () => void;
   onClose: () => void;
 }
 
@@ -21,6 +22,7 @@ export function AboutWindow({
   active,
   onFocus,
   onMove,
+  onOpenTerms,
   onClose,
 }: AboutWindowProps) {
   const [copied, setCopied] = useState(false);
@@ -81,10 +83,15 @@ export function AboutWindow({
         </p>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button type="button" className="win98-btn" onClick={handleCopy}>
-          {copied ? 'Invite Copied!' : 'Copy Invite Link'}
-        </button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 5 }}>
+          <button type="button" className="win98-btn" onClick={handleCopy}>
+            {copied ? 'Invite Copied!' : 'Copy Invite Link'}
+          </button>
+          <button type="button" className="win98-btn" onClick={onOpenTerms}>
+            Terms &amp; Privacy
+          </button>
+        </div>
         <button type="button" className="win98-btn primary" onClick={onClose}>
           OK
         </button>
