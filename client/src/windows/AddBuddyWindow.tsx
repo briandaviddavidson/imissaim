@@ -46,6 +46,15 @@ export function AddBuddyWindow({
   const [query, setQuery] = useState('');
   const [directory, setDirectory] = useState<DirectoryUser[]>([]);
   const [loadingDir, setLoadingDir] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+
+  const inviteLink = `${window.location.origin}/?add=${encodeURIComponent(currentUser.screenName)}`;
+
+  const handleCopyInviteLink = () => {
+    navigator.clipboard?.writeText(inviteLink).catch(() => {});
+    setCopiedInvite(true);
+    setTimeout(() => setCopiedInvite(false), 2400);
+  };
 
   const existingNormalized = new Set(
     buddyList.flatMap((g) => g.buddies.map((b) => b.normalizedName))
@@ -295,6 +304,28 @@ export function AddBuddyWindow({
             {statusMsg.text}
           </div>
         )}
+      </div>
+
+      <div
+        className="win-groove"
+        style={{ padding: 6, marginTop: 6, background: '#FFFFF0' }}
+      >
+        <div style={{ fontWeight: 'bold', fontSize: 10, marginBottom: 3 }}>
+          1-Click Invite Link (auto-adds each other when your friend signs up!):
+        </div>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <input
+            type="text"
+            readOnly
+            className="win98-input"
+            style={{ flex: 1, fontSize: 10 }}
+            value={inviteLink}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <button type="button" className="win98-btn" onClick={handleCopyInviteLink}>
+            {copiedInvite ? 'Copied!' : 'Copy'}
+          </button>
+        </div>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>

@@ -1,9 +1,10 @@
 # I Miss AIM (`imissaim.com`)
 
-A classic **AOL Instant Messenger (AIM 4.x–5.x / Windows 98)** recreation built for real-time messaging with friends on the web — ready to deploy to `imissaim.com` and wrap as a desktop app.
+A classic **AOL Instant Messenger (AIM 4.x–5.x / Windows 98)** recreation built for real-time messaging with friends on the web — ready to deploy to `imissaim.com` and package as a desktop app.
 
 ## Features
 - **Classic Sign-On & Silly Screen Names** (3–16 chars, case- and space-insensitive uniqueness like real AIM, plus a silly Screen Name generator)
+- **1-Click Invite Links (`imissaim.com/?add=YourScreenName`)** — friends see your invite banner on Sign-On and automatically add each other to their Buddy Lists on signup
 - **Draggable Windows 98 Desktop & Taskbar** with flashing unread notifications, Start menu, and live tray clock
 - **Buddy List & Groups** (`Online` + `List Setup` tabs, collapsible groups, sign-on/sign-off door flashes, Idle timers, Offline group)
 - **Real-Time Instant Messaging** with classic rich text (fonts, colors, highlight, bold/italic/underline, auto-linked URLs, classic yellow smileys `:-)` `;-)` `:D` `<3`), typing indicators, timestamps, and persistent history
@@ -23,13 +24,19 @@ npm run dev
 - Frontend (Vite): `http://localhost:5173`
 - Backend (Express + Socket.IO + SQLite): `http://localhost:3001`
 
-To test real-time IMs solo, open two browser tabs (or one normal + one incognito window), register two different Screen Names, add each other from **Find Buddies**, and start chatting!
+## Deploying to `imissaim.com`
 
-## Production Build (`imissaim.com`)
-
+### Option A: Fly.io (Recommended — ~$2–$3/mo, persistent SQLite + WebSockets + auto HTTPS)
 ```bash
-npm run build
-npm start
+fly launch --no-deploy --copy-config
+fly volumes create imissaim_data --size 1 --region iad
+fly deploy
+fly certs add imissaim.com
+fly certs add www.imissaim.com
 ```
+Then add the `A`/`AAAA` (or `CNAME`) records Fly prints to your domain registrar for `imissaim.com`.
 
-The production server listens on `PORT` (default `3001`), stores the SQLite database in `DATA_DIR/imissaim.db` (default `./data/imissaim.db`), and serves the built frontend directly from `dist/`.
+### Option B: Railway (Zero-CLI web dashboard — ~$5/mo)
+1. Push this repo to GitHub and create a new Railway project from the repo (Railway detects `Dockerfile` automatically).
+2. Add a **Volume** mounted at `/data` and set environment variable `DATA_DIR=/data`.
+3. Add `imissaim.com` under **Settings → Networking → Custom Domain** and point your DNS record to Railway.

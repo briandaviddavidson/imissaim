@@ -237,8 +237,29 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+app.get('/api/invites/:screenName', (req, res) => {
+  const sn = String(req.params.screenName || '').trim();
+  if (!sn) {
+    res.json({ exists: false });
+    return;
+  }
+  const target = db.getUserByScreenName(sn);
+  if (!target) {
+    res.json({ exists: false });
+    return;
+  }
+  const live = onlineUsers.get(target.normalized_name);
+  res.json({
+    exists: true,
+    screenName: target.screen_name,
+    normalizedName: target.normalized_name,
+    buddyIcon: target.buddy_icon || 'preset:running-man',
+    status: (live ? live.status : 'offline') as PresenceStatus,
+  });
+});
+
 app.post('/api/auth/register', (req, res) => {
-  const { screenName, password } = req.body ?? {};
+  const { screenName, password, invitedBy } = req.body ?? {};
   if (typeof screenName !== 'string' || typeof password !== 'string') {
     res.status(400).json({ error: 'Screen Name and Password are required.' });
     return;
@@ -263,6 +284,25 @@ app.post('/api/auth/register', (req, res) => {
 
   try {
     const user = db.createUser(screenName.trim(), hashPassword(password));
+
+    // Mutual auto-add when signing up via an invite link (?add=InviterScreenName)
+    let invitedByScreenName: string | null = null;
+    if (typeof invitedBy === 'string' && invitedBy.trim()) {
+      const inviter = db.getUserByScreenName(invitedBy.trim());
+      if (inviter && inviter.normalized_name !== user.normalized_name) {
+        const newUserGroups = db.getUserGroups(user.id);
+        const inviterGroups = db.getUserGroups(inviter.id);
+        db.addBuddy(user.id, newUserGroups[0]?.id ?? 0, inviter.screen_name);
+        db.addBuddy(inviter.id, inviterGroups[0]?.id ?? 0, user.screen_name);
+        invitedByScreenName = inviter.screen_name;
+
+        if (onlineUsers.has(inviter.normalized_name)) {
+          const inviterList = buildBuddyList(inviter.id, inviter.screen_name);
+          emitToUser(inviter.normalized_name, 'buddyList:update', { buddyList: inviterList });
+        }
+      }
+    }
+
     const token = generateSessionToken();
     db.createSession(token, user.id);
     res.status(201).json({
@@ -270,6 +310,7 @@ app.post('/api/auth/register', (req, res) => {
       user: toUserProfile(user, user.screen_name),
       awayMessages: db.getAwayMessages(user.id),
       blocked: db.getBlockedList(user.id),
+      invitedByScreenName,
     });
   } catch (err) {
     console.error('Register error:', err);

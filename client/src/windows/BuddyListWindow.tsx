@@ -108,11 +108,10 @@ export function BuddyListWindow({
   );
 
   const handleCopyInvite = () => {
-    const url = window.location.origin;
-    const text = `IM me on I Miss AIM (${url})! My Screen Name is: ${user.screenName}`;
-    navigator.clipboard?.writeText(text).catch(() => {});
+    const inviteUrl = `${window.location.origin}/?add=${encodeURIComponent(user.screenName)}`;
+    navigator.clipboard?.writeText(inviteUrl).catch(() => {});
     setCopiedNotice(true);
-    setTimeout(() => setCopiedNotice(false), 2400);
+    setTimeout(() => setCopiedNotice(false), 2600);
   };
 
   const handlePromptNewGroup = () => {
@@ -261,7 +260,7 @@ export function BuddyListWindow({
             fontSize: 10,
           }}
         >
-          Invite copied! Share with friends to chat on imissaim.com.
+          Invite link copied! Friends who open it will auto-add <b>{user.screenName}</b>.
         </div>
       )}
 
@@ -296,11 +295,17 @@ export function BuddyListWindow({
                   Your Buddy List is empty!
                 </div>
                 <div style={{ marginBottom: 10, lineHeight: 1.4 }}>
-                  Add friends by Screen Name or browse who&apos;s online on <b>imissaim.com</b>.
+                  Add friends by Screen Name, browse who&apos;s online, or send your 1-click invite
+                  link!
                 </div>
-                <button type="button" className="win98-btn primary" onClick={onOpenAddBuddy}>
-                  + Add Buddy / Find Friends
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, alignItems: 'center' }}>
+                  <button type="button" className="win98-btn primary" onClick={onOpenAddBuddy}>
+                    + Add Buddy / Find Friends
+                  </button>
+                  <button type="button" className="win98-btn" onClick={handleCopyInvite}>
+                    Copy My Invite Link
+                  </button>
+                </div>
               </div>
             ) : (
               <>

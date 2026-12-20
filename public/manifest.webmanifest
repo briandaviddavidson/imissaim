@@ -1,0 +1,16 @@
+{
+  "name": "I Miss AIM — imissaim.com",
+  "short_name": "I Miss AIM",
+  "description": "Classic AOL Instant Messenger recreation at imissaim.com",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#008080",
+  "theme_color": "#003399",
+  "icons": [
+    {
+      "src": "/running-man.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

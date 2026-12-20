@@ -26,11 +26,10 @@ export function AboutWindow({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    const url = window.location.origin;
-    const msg = screenName
-      ? `Come chat with me on I Miss AIM (${url})! My Screen Name is: ${screenName}`
-      : `Check out I Miss AIM (${url}) — a classic AIM recreation!`;
-    navigator.clipboard?.writeText(msg).catch(() => {});
+    const url = screenName
+      ? `${window.location.origin}/?add=${encodeURIComponent(screenName)}`
+      : window.location.origin;
+    navigator.clipboard?.writeText(url).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

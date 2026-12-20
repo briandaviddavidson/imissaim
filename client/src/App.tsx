@@ -92,6 +92,11 @@ export function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('imissaim_token'));
   const [user, setUser] = useState<UserProfile | null>(null);
   const [savedNames, setSavedNames] = useState<string[]>(loadSavedScreenNames);
+  const [pendingInvite, setPendingInvite] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const addParam = params.get('add')?.trim();
+    return addParam || null;
+  });
   const [connected, setConnected] = useState(false);
   const [onlineCount, setOnlineCount] = useState(0);
 
@@ -588,18 +593,38 @@ export function App() {
     };
   }, [user?.normalizedName, connected]);
 
+  // Consume ?add=ScreenName invite once signed in and connected
+  useEffect(() => {
+    if (!user || !connected || !pendingInvite) return;
+    const inviter = pendingInvite;
+    setPendingInvite(null);
+    if (window.location.search.includes('add=')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    if (normalizeScreenName(inviter) === user.normalizedName) return;
+
+    socketRef.current?.emit('buddy:add', { screenName: inviter }, () => {
+      openImWindow(inviter, true);
+    });
+  }, [user, connected, pendingInvite, openImWindow]);
+
   // Actions
   const handleAuthSuccess = ({
     token: newToken,
     screenName,
     remember,
+    invitedByScreenName,
   }: {
     token: string;
     screenName: string;
     remember: boolean;
+    invitedByScreenName?: string | null;
   }) => {
     playAimSound('signOn', prefsRef.current);
     setSavedNames(rememberScreenName(screenName));
+    if (invitedByScreenName) {
+      setPendingInvite(invitedByScreenName);
+    }
     if (remember) {
       localStorage.setItem('imissaim_token', newToken);
     } else {
@@ -965,6 +990,7 @@ export function App() {
           zIndex={winMeta.signon?.zIndex ?? 10}
           active={activeWinId === 'signon'}
           savedScreenNames={savedNames}
+          inviteScreenName={pendingInvite}
           onMove={(x, y) => moveWindow('signon', x, y)}
           onFocus={() => focusWindow('signon')}
           onAuthSuccess={handleAuthSuccess}

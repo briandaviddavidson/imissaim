@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { RunningManIcon } from '../components/AimIcons';
+import React, { useEffect, useState } from 'react';
+import { PresenceStatus } from '@shared/types';
+import { BuddyIcon, RunningManIcon } from '../components/AimIcons';
 import { Win98Window } from '../components/Win98Window';
 
 const SILLY_SCREEN_NAMES = [
@@ -20,18 +21,27 @@ const SILLY_SCREEN_NAMES = [
   'CoolBeans1999',
 ];
 
+interface InviteInfo {
+  exists: boolean;
+  screenName?: string;
+  buddyIcon?: string;
+  status?: PresenceStatus;
+}
+
 interface SignOnWindowProps {
   x: number;
   y: number;
   zIndex: number;
   active: boolean;
   savedScreenNames: string[];
+  inviteScreenName?: string | null;
   onMove: (x: number, y: number) => void;
   onFocus: () => void;
   onAuthSuccess: (data: {
     token: string;
     screenName: string;
     remember: boolean;
+    invitedByScreenName?: string | null;
   }) => void;
 }
 
@@ -41,17 +51,37 @@ export function SignOnWindow({
   zIndex,
   active,
   savedScreenNames,
+  inviteScreenName,
   onMove,
   onFocus,
   onAuthSuccess,
 }: SignOnWindowProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [screenName, setScreenName] = useState(savedScreenNames[0] || '');
+  const [mode, setMode] = useState<'login' | 'register'>(inviteScreenName ? 'register' : 'login');
+  const [screenName, setScreenName] = useState(inviteScreenName ? '' : savedScreenNames[0] || '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [connectingStep, setConnectingStep] = useState<string | null>(null);
+  const [inviteInfo, setInviteInfo] = useState<InviteInfo | null>(null);
+
+  useEffect(() => {
+    if (!inviteScreenName) {
+      setInviteInfo(null);
+      return;
+    }
+    setMode('register');
+    let cancelled = false;
+    fetch(`/api/invites/${encodeURIComponent(inviteScreenName)}`)
+      .then((r) => r.json())
+      .then((data: InviteInfo) => {
+        if (!cancelled) setInviteInfo(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteScreenName]);
 
   const pickSillyName = () => {
     const base = SILLY_SCREEN_NAMES[Math.floor(Math.random() * SILLY_SCREEN_NAMES.length)];
@@ -85,7 +115,13 @@ export function SignOnWindow({
       const resp = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ screenName: screenName.trim(), password }),
+        body: JSON.stringify({
+          screenName: screenName.trim(),
+          password,
+          ...(mode === 'register' && inviteInfo?.exists && inviteInfo.screenName
+            ? { invitedBy: inviteInfo.screenName }
+            : {}),
+        }),
       });
 
       const data = await resp.json();
@@ -103,6 +139,7 @@ export function SignOnWindow({
         token: data.token,
         screenName: data.user.screenName,
         remember,
+        invitedByScreenName: data.invitedByScreenName || inviteInfo?.screenName || null,
       });
     } catch {
       setConnectingStep(null);
@@ -172,6 +209,32 @@ export function SignOnWindow({
           </div>
         </div>
       </div>
+
+      {/* Invite Banner when arriving via ?add=ScreenName */}
+      {inviteInfo?.exists && inviteInfo.screenName && (
+        <div
+          style={{
+            background: '#FFF5BA',
+            border: '2px inset #B59500',
+            padding: '6px 8px',
+            marginBottom: 8,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <BuddyIcon icon={inviteInfo.buddyIcon} size={36} />
+          <div style={{ minWidth: 0, lineHeight: 1.35 }}>
+            <div style={{ fontWeight: 'bold', color: '#000080' }}>
+              {inviteInfo.screenName} invited you!
+            </div>
+            <div style={{ fontSize: 10, color: '#333' }}>
+              Pick a Screen Name below to auto-add each other &amp; start chatting.
+              {inviteInfo.status === 'online' ? ' (Online now!)' : ''}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mode Tabs */}
       <div className="win98-tabs" style={{ paddingLeft: 2 }}>
