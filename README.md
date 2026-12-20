@@ -14,7 +14,7 @@ A classic **AOL Instant Messenger (AIM 4.x–5.x / Windows 98)** recreation buil
 - **Classic Chat Rooms** (`#IMissAIM`, `#90sKids`, `#LateNight`, `#Music`, `#Gaming`, plus custom rooms and Buddy Chat invitations)
 - **Classic Sound Effects** (Door Open, Door Slam, Incoming/First/Outgoing IM, Warn Buzzer, Welcome Chime) with a soundboard tester in Preferences
 
-## Run Locally
+## Run Locally (Web)
 
 ```bash
 npm install
@@ -23,6 +23,23 @@ npm run dev
 
 - Frontend (Vite): `http://localhost:5173`
 - Backend (Express + Socket.IO + SQLite): `http://localhost:3001`
+
+## Desktop App (Electron)
+
+Run the desktop app against your local dev server:
+```bash
+npm run desktop:dev
+```
+
+Run the desktop app pointing directly at live `imissaim.com`:
+```bash
+npm run desktop:live
+```
+
+Build a native macOS `.dmg` / Windows `.exe` installer into `release/`:
+```bash
+npm run desktop:package
+```
 
 ## Deploying to `imissaim.com`
 

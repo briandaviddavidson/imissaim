@@ -34,6 +34,16 @@ import { PreferencesWindow } from './windows/PreferencesWindow';
 import { ProfileWindow } from './windows/ProfileWindow';
 import { SignOnWindow } from './windows/SignOnWindow';
 
+declare global {
+  interface Window {
+    imissaimDesktop?: {
+      isDesktop: boolean;
+      setUnreadCount: (count: number) => void;
+      notifyIncomingIm: (title: string, body: string) => void;
+    };
+  }
+}
+
 interface WindowMeta {
   x: number;
   y: number;
@@ -233,9 +243,10 @@ export function App() {
     });
   }, []);
 
-  // Update document title when unread IMs exist
+  // Update document title and Electron Dock/Taskbar badge when unread IMs exist
   useEffect(() => {
     const unreadCount = Object.values(winMeta).filter((m) => m.unread).length;
+    window.imissaimDesktop?.setUnreadCount(unreadCount);
     if (unreadCount > 0) {
       document.title = `(${unreadCount}) New IM! — I Miss AIM`;
     } else if (user) {
@@ -470,12 +481,14 @@ export function App() {
         if (!alreadyOpen) {
           playAimSound('firstIm', prefsRef.current);
           openImWindow(peerName, false);
+          window.imissaimDesktop?.notifyIncomingIm(`IM from ${peerName}`, msg.text.slice(0, 120));
         } else {
           playAimSound('imReceive', prefsRef.current);
           if (!isCurrentlyFocused) {
             setWinMeta((prev) =>
               prev[winId] ? { ...prev, [winId]: { ...prev[winId], unread: true } } : prev
             );
+            window.imissaimDesktop?.notifyIncomingIm(`IM from ${peerName}`, msg.text.slice(0, 120));
           }
         }
       }

@@ -1,5 +1,6 @@
 FROM node:24-slim AS builder
 WORKDIR /app
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 
 COPY package*.json ./
 RUN npm ci
