@@ -23,6 +23,8 @@ import {
 } from '../shared/types';
 import { generateSessionToken, hashPassword, verifyPassword } from './auth';
 import * as db from './db';
+import { isProtected } from './protected';
+import { throttleWarned } from './throttle';
 
 interface LiveUserState {
   userId: number;
@@ -48,6 +50,12 @@ interface LiveChatRoom {
 const onlineUsers = new Map<string, LiveUserState>(); // normalizedName -> LiveUserState
 const warnCooldowns = new Map<string, number>(); // `${warner}:${target}` -> timestamp
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+// The socket's copy of the user is from sign-on, so read the level fresh.
+function currentWarningLevel(userId: number): number {
+  const fresh = db.getUserById(userId);
+  return fresh ? db.getEffectiveWarningLevel(fresh) : 0;
+}
 
 function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
   const now = Date.now();
@@ -706,6 +714,12 @@ io.on('connection', (rawSocket) => {
         return;
       }
 
+      const throttled = throttleWarned(norm, currentWarningLevel(user.id));
+      if (throttled) {
+        cb?.({ error: throttled });
+        return;
+      }
+
       // Sender activity clears idle state
       const senderLive = onlineUsers.get(norm);
       if (senderLive && senderLive.status === 'idle') {
@@ -883,6 +897,11 @@ io.on('connection', (rawSocket) => {
       return;
     }
 
+    if (isProtected(targetUser.normalized_name)) {
+      cb?.({ error: `${targetUser.screen_name} cannot be warned.` });
+      return;
+    }
+
     const cooldownKey = `${norm}:${targetUser.normalized_name}`;
     const lastWarn = warnCooldowns.get(cooldownKey) ?? 0;
     const elapsed = Date.now() - lastWarn;
@@ -1025,6 +1044,12 @@ io.on('connection', (rawSocket) => {
       const room = chatRooms.get(key);
       if (!room || !room.members.has(norm)) {
         cb?.({ error: 'You are not in this chat room.' });
+        return;
+      }
+
+      const throttled = throttleWarned(norm, currentWarningLevel(user.id));
+      if (throttled) {
+        cb?.({ error: throttled });
         return;
       }
 

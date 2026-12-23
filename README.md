@@ -12,7 +12,7 @@ An independent, nostalgic **1990s-style retro instant messenger** built for real
 - **Real-Time Instant Messaging** with classic rich text (fonts, colors, highlight, bold/italic/underline, auto-linked URLs, classic yellow smileys `:-)` `;-)` `:D` `<3`), typing indicators, timestamps, and persistent history
 - **Away Messages** with saved presets, `%n` / `%t` / `%d` variable substitution, and automatic Away auto-responses
 - **Buddy Info & Profiles** with rich-text Profile editor and 12 retro Buddy Icons (plus custom image upload/URL)
-- **Classic Warn Button** (normal +10% or anonymous +5%, decays over time) and **Block/Unblock**
+- **Classic Warn Button** (normal +10% or anonymous +5%, decays over time; from 50% up, senders must wait 2–10 seconds between messages; names in `PROTECTED_SCREEN_NAMES` cannot be warned) and **Block/Unblock**
 - **Classic Chat Rooms** (`#IMissAIM`, `#90sKids`, `#LateNight`, `#Music`, `#Gaming`, plus custom rooms and Buddy Chat invitations)
 - **Classic Sound Effects** (Door Open, Door Slam, Incoming/First/Outgoing IM, Warn Buzzer, Welcome Chime) with a soundboard tester in Preferences
 

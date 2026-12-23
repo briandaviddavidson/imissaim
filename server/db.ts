@@ -8,6 +8,7 @@ import {
   TextStyle,
   normalizeScreenName,
 } from '../shared/types';
+import { isProtected } from './protected';
 
 export interface DbUser {
   id: number;
@@ -113,7 +114,7 @@ export function parseStyle(json: string | null | undefined): TextStyle {
 }
 
 export function getEffectiveWarningLevel(user: DbUser): number {
-  if (user.warning_level <= 0) return 0;
+  if (user.warning_level <= 0 || isProtected(user.normalized_name)) return 0;
   // Classic AIM warning decays ~5% every 15 minutes
   const now = Date.now();
   const intervals = Math.floor((now - user.last_warn_decay) / (15 * 60 * 1000));

@@ -172,7 +172,7 @@ interface ChatRoomWindowProps {
   onMove: (x: number, y: number) => void;
   onMinimize: () => void;
   onClose: () => void;
-  onSendMessage: (roomName: string, text: string, style: TextStyle) => void;
+  onSendMessage: (roomName: string, text: string, style: TextStyle) => Promise<{ error?: string }>;
   onOpenIm: (screenName: string) => void;
   onOpenInfo: (screenName: string) => void;
   onInviteBuddy: (roomName: string) => void;
@@ -199,6 +199,7 @@ export function ChatRoomWindow({
   onInviteBuddy,
 }: ChatRoomWindowProps) {
   const [draft, setDraft] = useState('');
+  const [sendError, setSendError] = useState<string | null>(null);
   const [selectedMember, setSelectedMember] = useState<string | null>(null);
   const [style, setStyle] = useState<TextStyle>({ ...DEFAULT_TEXT_STYLE });
   const transcriptRef = useRef<HTMLDivElement | null>(null);
@@ -208,11 +209,17 @@ export function ChatRoomWindow({
     if (el) el.scrollTop = el.scrollHeight;
   }, [room.messages.length]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmed = draft.trim();
     if (!trimmed) return;
-    onSendMessage(room.name, trimmed, style);
-    setDraft('');
+    setSendError(null);
+    const res = await onSendMessage(room.name, trimmed, style);
+    if (res.error) {
+      setSendError(res.error);
+      return;
+    }
+    // Keep anything typed while waiting for the server.
+    setDraft((prev) => (prev.trim() === trimmed ? '' : prev));
   };
 
   const formatTime = (ts: number) =>
@@ -355,6 +362,12 @@ export function ChatRoomWindow({
         onChange={setStyle}
         onInsertText={(s) => setDraft((prev) => prev + s)}
       />
+
+      {sendError && (
+        <div role="alert" style={{ fontSize: 11, color: '#a00000', marginTop: 3 }}>
+          {sendError}
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 5, marginTop: 3 }}>
         <input
