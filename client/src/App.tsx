@@ -696,6 +696,29 @@ export function App() {
     });
   };
 
+  const handleSendRoomMessage = (
+    roomName: string,
+    text: string,
+    style: TextStyle
+  ): Promise<{ error?: string }> => {
+    return new Promise((resolve) => {
+      if (!socketRef.current) {
+        resolve({ error: 'Not connected to imissaim.com.' });
+        return;
+      }
+      socketRef.current.emit(
+        'room:message',
+        { room: roomName, text, style },
+        (resp: { error?: string }) => {
+          if (!resp?.error) {
+            playAimSound('imSend', prefsRef.current);
+          }
+          resolve(resp || {});
+        }
+      );
+    });
+  };
+
   const handleTypingChange = (toScreenName: string, isTyping: boolean) => {
     socketRef.current?.emit('im:typing', { to: toScreenName, isTyping });
   };
@@ -1338,10 +1361,7 @@ export function App() {
                 onMove={(x, y) => moveWindow(winId, x, y)}
                 onMinimize={() => minimizeWindow(winId)}
                 onClose={() => handleLeaveRoom(room.name)}
-                onSendMessage={(roomName, text, style) => {
-                  socketRef.current?.emit('room:message', { room: roomName, text, style });
-                  playAimSound('imSend', prefsRef.current);
-                }}
+                onSendMessage={handleSendRoomMessage}
                 onOpenIm={(sn) => openImWindow(sn, true)}
                 onOpenInfo={handleOpenProfile}
                 onInviteBuddy={(roomName) => handleInviteBuddyToRoom(roomName)}

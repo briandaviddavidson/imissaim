@@ -9,6 +9,7 @@ services:
       - NODE_ENV=production
       - PORT=3001
       - DATA_DIR=/data
+      - PROTECTED_SCREEN_NAMES=bdd
     volumes:
       - imissaim_data:/data
     expose:
