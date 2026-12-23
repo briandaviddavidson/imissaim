@@ -75,6 +75,13 @@ export function AboutWindow({
           second Screen Name, add each other, and try IMing, setting an Away Message, or hitting
           Warn!
         </p>
+        <p style={{ margin: '0 0 6px 0', fontSize: 10, color: '#555' }}>
+          Based on <b>I Miss AIM</b> by briandaviddavidson —{' '}
+          <a href="https://github.com/briandaviddavidson/imissaim" target="_blank" rel="noreferrer">
+            source code
+          </a>{' '}
+          (GNU AGPL v3).
+        </p>
         <p style={{ margin: 0, fontSize: 10, color: '#555' }}>
           <i>
             Disclaimer: I Miss AIM (imissaim.com) is an independent fan tribute and is not
