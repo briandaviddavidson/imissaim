@@ -1,6 +1,7 @@
 {
   "name": "imissaim",
   "version": "1.0.0",
+  "license": "AGPL-3.0-only",
   "description": "I Miss AIM (imissaim.com) — Independent retro 1990s instant messenger tribute",
   "private": true,
   "main": "electron/main.cjs",

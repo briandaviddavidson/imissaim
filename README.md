@@ -75,3 +75,11 @@ Then add the `A`/`AAAA` (or `CNAME`) records Fly prints to your domain registrar
 1. Push this repo to GitHub and create a new Railway project from the repo (Railway detects `Dockerfile` automatically).
 2. Add a **Volume** mounted at `/data` and set environment variable `DATA_DIR=/data`.
 3. Add `imissaim.com` under **Settings → Networking → Custom Domain** and point your DNS record to Railway.
+
+## License
+
+I Miss AIM is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). If you run a modified version as a network service, you must offer its source to your users under the same license.
+
+**Credit is required.** Under the additional terms in [NOTICE](NOTICE) (AGPL section 7(b)), copies and modified versions must keep the copyright notice and display "Based on I Miss AIM by briandaviddavidson" with a link to this repository in the About window.
+
+Contributions are welcome under the same license, signed off per the [DCO](CONTRIBUTING.md).
