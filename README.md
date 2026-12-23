@@ -28,6 +28,10 @@ npm run dev
 
 ## Desktop App (Electron)
 
+**Download for macOS (Apple Silicon):** [latest `.dmg`](https://github.com/briandaviddavidson/imissaim/releases/latest/download/I-Miss-AIM-mac-arm64.dmg), or see [all releases](https://github.com/briandaviddavidson/imissaim/releases).
+
+When publishing a release, attach the Apple Silicon installer as `I-Miss-AIM-mac-arm64.dmg`. The in-app download button depends on that name.
+
 Run the desktop app against your local dev server:
 ```bash
 npm run desktop:dev
