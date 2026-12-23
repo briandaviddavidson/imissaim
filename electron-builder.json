@@ -11,6 +11,7 @@
     "package.json"
   ],
   "mac": {
+    "artifactName": "I-Miss-AIM-mac-${arch}.${ext}",
     "category": "public.app-category.social-networking",
     "icon": "build/icon.png",
     "identity": null,

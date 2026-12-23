@@ -3,7 +3,7 @@ import { WalkingBuddyIcon } from '../components/AimIcons';
 import { Win98Window } from '../components/Win98Window';
 
 export const MAC_DMG_URL =
-  'https://github.com/briandaviddavidson/imissaim-releases/releases/latest/download/I-Miss-AIM-mac-arm64.dmg';
+  'https://github.com/briandaviddavidson/imissaim/releases/latest/download/I-Miss-AIM-mac-arm64.dmg';
 
 interface DownloadWindowProps {
   x: number;
